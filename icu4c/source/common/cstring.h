@@ -33,6 +33,33 @@
 #include <stdlib.h>
 #include <ctype.h>
 
+#ifdef SGX
+
+static inline char* strcat(char* __restrict dst, const char* __restrict src)
+{
+	const size_t dstlen = strlen(dst);
+	const size_t srclen = strlen(src);
+	//  The strcat() and strncat() functions append a copy of the null-
+	//  terminated string src to the end of the null-terminated string dst,
+	//  then add a terminating '\0'.  The string dst must have sufficient
+	//  space to hold the result.
+	memcpy(dst + dstlen, src, srclen + 1);
+	//  The strcat() and strncat() functions return dst.
+	return dst;
+}
+
+static inline char* strcpy(char* __restrict dst, const char* __restrict src)
+{
+	const size_t length = strlen(src);
+	//  The stpcpy() and strcpy() functions copy the string src to dst
+	//  (including the terminating '\0' character).
+	memcpy(dst, src, length + 1);
+	//  The strcpy() and strncpy() functions return dst.
+	return dst;
+}
+
+#endif
+
 #define uprv_strcpy(dst, src) U_STANDARD_CPP_NAMESPACE  strcpy(dst, src)
 #define uprv_strlen(str) U_STANDARD_CPP_NAMESPACE strlen(str)
 #define uprv_strcmp(s1, s2) U_STANDARD_CPP_NAMESPACE strcmp(s1, s2)

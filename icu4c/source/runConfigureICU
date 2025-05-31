@@ -269,9 +269,23 @@ case $platform in
         DEBUG_CFLAGS='-g'
         DEBUG_CXXFLAGS='-g'
         ;;
+    SGX)
+        THE_OS="Intel SGX Enclave"
+        THE_COMP="the default C++"
+        CC=gcc; export CC
+        CXX=g++; export CXX
+        SGXSDK_FLAGS="-std=gnu++20 -fPIC -m64 -UDEBUG -DNDEBUG -DEDEBUG -DSGX -fpermissive -nostdinc -fvisibility=hidden -fpie -fstack-protector-strong -nostdinc++ -Wno-implicit-exception-spec-mismatch"
+        INCLUDES="-I/opt/intel/sgxsdk/include -I/opt/intel/sgxsdk/include/tlibc -I/opt/intel/sgxsdk/include/libcxx -I/opt/intel/sgxssl/include"
+        RELEASE_CFLAGS="-O3 $SGXSDK_FLAGS $INCLUDES"
+        RELEASE_CXXFLAGS="-O3 $SGXSDK_FLAGS $INCLUDES"
+        DEBUG_CFLAGS="-g $SGXSDK_FLAGS $INCLUDES"
+        DEBUG_CXXFLAGS="-g $SGXSDK_FLAGS $INCLUDES"
+        ;;
     Linux*)
         THE_OS="Linux"
         THE_COMP="the default C++"
+        CC=clang; export CC
+        CXX=clang++; export CXX
         RELEASE_CFLAGS='-O3'
         RELEASE_CXXFLAGS='-O3'
         DEBUG_CFLAGS='-g'

@@ -61,8 +61,11 @@
 /* #include <stdint.h>   */         /* C99 standard integers           */
   #endif
   #include <stdio.h>               /* for printf, etc.                */
-  #include <signal.h>              /* for traps                       */
 
+  #ifndef SGX
+  #include <signal.h>              /* for traps                       */
+  #endif
+  
   /* Extended flags setting -- set this to 0 to use only IEEE flags   */
   #if !defined(DECEXTFLAG)
   #define DECEXTFLAG 1             /* 1=enable extended flags         */

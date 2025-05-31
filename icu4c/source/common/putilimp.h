@@ -96,7 +96,7 @@ typedef size_t uintptr_t;
 #   define U_NL_LANGINFO_CODESET CODESET
 #endif
 
-#if defined(U_TZSET) || defined(U_HAVE_TZSET)
+#if (defined(U_TZSET) || defined(U_HAVE_TZSET))
     /* Use the predefined value. */
 #elif U_PLATFORM_USES_ONLY_WIN32_API
     // UWP doesn't support tzset or environment variables for tz
@@ -108,7 +108,15 @@ typedef size_t uintptr_t;
 #elif U_PLATFORM == U_PF_HAIKU
    /* not defined */
 #else
+#ifdef SGX
+static inline void tzset() { }
+#endif
 #   define U_TZSET tzset
+#endif
+
+#if defined(SGX)
+extern "C" long timezone;
+#   define U_TIMEZONE timezone;
 #endif
 
 #if defined(U_TIMEZONE) || defined(U_HAVE_TIMEZONE)
@@ -147,6 +155,7 @@ typedef size_t uintptr_t;
    /* not defined */
 #elif U_PLATFORM == U_PF_HAIKU
     /* not defined, (well it is but a loop back to icu) */
+#elif defined(SGX)
 #else
 #   define U_TZNAME tzname
 #endif

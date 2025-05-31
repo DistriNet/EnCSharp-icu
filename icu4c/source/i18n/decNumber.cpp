@@ -247,6 +247,10 @@ static const uInt DECPOWERS[10]={1, 10, 100, 1000, 10000, 100000, 1000000,
   #define ueInt uLong         /* unsigned extended integer  */
 #endif
 
+#ifdef SGX
+#define strcpy(x, y) strncpy(x, y, 4096)
+#endif
+
 /* Local routines */
 static decNumber * decAddOp(decNumber *, const decNumber *, const decNumber *,
                               decContext *, uByte, uInt *);

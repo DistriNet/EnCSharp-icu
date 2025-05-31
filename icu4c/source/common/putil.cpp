@@ -51,7 +51,7 @@
  */
 #include <time.h>
 
-#if !U_PLATFORM_USES_ONLY_WIN32_API
+#if !U_PLATFORM_USES_ONLY_WIN32_API && !defined(SGX)
 #include <sys/time.h>
 #endif
 
@@ -72,13 +72,18 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#ifndef SGX
 #include <locale.h>
+#endif
 #include <float.h>
 
 #ifndef U_COMMON_IMPLEMENTATION
 #error U_COMMON_IMPLEMENTATION not set - must be set for all ICU source files in common/ - see https://unicode-org.github.io/icu/userguide/howtouseicu
 #endif
 
+#ifdef SGX
+#define getenv(...) (nullptr)
+#endif
 
 /* include system headers */
 #if U_PLATFORM_USES_ONLY_WIN32_API
@@ -312,6 +317,7 @@ uprv_getRawUTCtime()
     return (UDate)((winTime.int64 - EPOCH_BIAS) / HECTONANOSECOND_PER_MILLISECOND);
 #else
 
+#ifndef SGX
 #if HAVE_GETTIMEOFDAY
     struct timeval posixTime;
     gettimeofday(&posixTime, nullptr);
@@ -321,7 +327,9 @@ uprv_getRawUTCtime()
     time(&epochtime);
     return (UDate)epochtime * U_MILLIS_PER_SECOND;
 #endif
-
+#else
+    return 0; // Perhaps OCALL or get trusted time?
+#endif
 #endif
 }
 
@@ -716,6 +724,11 @@ extern U_IMPORT char *U_TZNAME[];
 #define SEARCH_TZFILE
 #include <dirent.h>  /* Needed to search through system timezone files */
 #endif
+
+#ifndef PATH_MAX
+#   define PATH_MAX 4096
+#endif
+
 static char gTimeZoneBuffer[PATH_MAX];
 static const char *gTimeZoneBufferPtr = nullptr;
 #endif
@@ -1158,7 +1171,7 @@ uprv_tzname(int n)
     /* else U_TZNAME will give a better result. */
 #endif
 
-#if defined(CHECK_LOCALTIME_LINK) && !defined(DEBUG_SKIP_LOCALTIME_LINK)
+#if defined(CHECK_LOCALTIME_LINK) && !defined(DEBUG_SKIP_LOCALTIME_LINK) && !defined(SGX)
     /* Caller must handle threading issues */
     if (gTimeZoneBufferPtr == nullptr) {
         /*
@@ -1595,6 +1608,7 @@ u_setTimeZoneFilesDirectory(const char *path, UErrorCode *status) {
  */
 static const char *uprv_getPOSIXIDForCategory(int category)
 {
+#ifndef SGX
     const char* posixID = nullptr;
     if (category == LC_MESSAGES || category == LC_CTYPE) {
         /*
@@ -1651,6 +1665,9 @@ static const char *uprv_getPOSIXIDForCategory(int category)
         // caller which expects to see "en_US_POSIX" in many branches.
     }
     return posixID;
+#else
+    return "en_us.UTF-8";
+#endif
 }
 
 /* Return just the POSIX id for the default locale, whatever happens to be in
@@ -1658,11 +1675,15 @@ static const char *uprv_getPOSIXIDForCategory(int category)
  */
 static const char *uprv_getPOSIXIDForDefaultLocale()
 {
+#ifndef SGX
     static const char* posixID = nullptr;
     if (posixID == nullptr) {
         posixID = uprv_getPOSIXIDForCategory(LC_MESSAGES);
     }
     return posixID;
+#else
+    return "en_us.UTF-8";
+#endif
 }
 
 #if !U_CHARSET_IS_UTF8
@@ -2358,7 +2379,7 @@ u_getVersion(UVersionInfo versionArray) {
  * icucfg.h dependent code
  */
 
-#if U_ENABLE_DYLOAD && HAVE_DLOPEN && !U_PLATFORM_USES_ONLY_WIN32_API
+#if U_ENABLE_DYLOAD && HAVE_DLOPEN && !U_PLATFORM_USES_ONLY_WIN32_API && !defined(SGX)
 
 #if HAVE_DLFCN_H
 #ifdef __MVS__

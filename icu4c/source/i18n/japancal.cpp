@@ -82,7 +82,7 @@ UBool JapaneseCalendar::enableTentativeEra() {
     if ((ret == 4) && (_wcsicmp(varValue, L"true") == 0)) {
         includeTentativeEra = true;
     }
-#else
+#elif !defined(SGX)
     char *envVarVal = getenv(TENTATIVE_ERA_VAR_NAME);
     if (envVarVal != nullptr && uprv_stricmp(envVarVal, "true") == 0) {
         includeTentativeEra = true;
